@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestCafeNegative(t *testing.T) {
@@ -28,7 +29,7 @@ func TestCafeNegative(t *testing.T) {
 		req := httptest.NewRequest("GET", v.request, nil)
 		handler.ServeHTTP(response, req)
 
-		assert.Equal(t, v.status, response.Code)
+		require.Equal(t, v.status, response.Code)
 		assert.Equal(t, v.message, strings.TrimSpace(response.Body.String()))
 	}
 }
@@ -47,7 +48,7 @@ func TestCafeWhenOk(t *testing.T) {
 
 		handler.ServeHTTP(response, req)
 
-		assert.Equal(t, http.StatusOK, response.Code)
+		require.Equal(t, http.StatusOK, response.Code)
 	}
 }
 
@@ -98,13 +99,14 @@ func TestCafeCount(t *testing.T) {
 		req := httptest.NewRequest("GET", u.String(), nil)
 		handler.ServeHTTP(response, req)
 
+		require.Equal(t, http.StatusOK, response.Code)
+
 		bodyStr := strings.TrimSpace(response.Body.String())
 
 		var cafes []string
 		if bodyStr != "" {
 			cafes = strings.Split(bodyStr, ",")
 		}
-		assert.Equal(t, http.StatusOK, response.Code)
 		assert.Equal(t, v.want, len(cafes), "Ожидалось %d кафе, но получено %d", v.want, len(cafes))
 	}
 }
@@ -145,17 +147,19 @@ func TestCafeSearch(t *testing.T) {
 		req := httptest.NewRequest("GET", u.String(), nil)
 		handler.ServeHTTP(response, req)
 
+		require.Equal(t, http.StatusOK, response.Code)
+
 		bodyStr := strings.TrimSpace(response.Body.String())
 
 		var cafes []string
 		if bodyStr != "" {
 			cafes = strings.Split(bodyStr, ",")
 		}
-		assert.Equal(t, http.StatusOK, response.Code)
+
 		assert.Equal(t, v.wantCount, len(cafes))
 
 		for _, cafe := range cafes {
-			assert.True(t, strings.Contains(strings.ToLower(cafe), strings.ToLower(v.search)), "Кафе '%s' должно содержать строку поиска '%s'", cafe, v.search)
+			assert.Contains(t, strings.ToLower(cafe), strings.ToLower(v.search), "Кафе '%s' должно содержать строку поиска '%s'", cafe, v.search)
 		}
 	}
 
